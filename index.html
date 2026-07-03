@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VitalConnect - ウェルネス施設管理ダッシュボード</title>
+  <meta name="description" content="高齢者向けウェルネス施設のリアルタイムバイタル監視・管理ダッシュボード">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ====== Header ====== -->
+  <header class="header">
+    <div class="header-left">
+      <div class="header-logo">
+        <div class="logo-icon">💚</div>
+        <h1>VitalConnect</h1>
+      </div>
+
+    </div>
+    <div class="header-right">
+      <div class="header-alert-summary" id="header-alerts">
+        <!-- Dynamically populated -->
+      </div>
+      <div class="header-datetime">
+        <div class="date" id="header-date"></div>
+        <div class="time" id="header-time"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ====== App Layout ====== -->
+  <div class="app-layout">
+
+    <!-- ====== Sidebar ====== -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>
+          施設内利用者 <span class="count" id="active-count">0</span>
+        </h2>
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="氏名で検索...">
+        </div>
+      </div>
+      <div class="sidebar-filters">
+        <button class="filter-btn active" data-filter="all">すべて</button>
+        <button class="filter-btn" data-filter="danger">🔴 危険</button>
+        <button class="filter-btn" data-filter="caution">🟡 注意</button>
+        <button class="filter-btn" data-filter="normal">🟢 正常</button>
+      </div>
+      <div class="patient-list" id="patient-list">
+        <!-- Dynamically populated -->
+      </div>
+    </aside>
+
+    <!-- ====== Main Content ====== -->
+    <main class="main-content">
+
+      <!-- === Monitoring View === -->
+      <div id="monitoring-view">
+        <div class="monitoring-header">
+          <h2><span class="live-dot"></span> リアルタイムモニタリング</h2>
+          <div class="view-toggle">
+            <button class="active" data-view="grid">グリッド</button>
+            <button data-view="list">リスト</button>
+          </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+          <div class="stat-card accent-teal">
+            <div class="stat-label">施設内利用者</div>
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-sub">名が現在利用中</div>
+          </div>
+          <div class="stat-card accent-blue">
+            <div class="stat-label">平均心拍数</div>
+            <div class="stat-value" id="stat-avg-hr">--</div>
+            <div class="stat-sub">bpm（全利用者平均）</div>
+          </div>
+          <div class="stat-card accent-yellow">
+            <div class="stat-label">注意アラート</div>
+            <div class="stat-value" id="stat-caution">0</div>
+            <div class="stat-sub">件が経過観察中</div>
+          </div>
+          <div class="stat-card accent-red">
+            <div class="stat-label">危険アラート</div>
+            <div class="stat-value" id="stat-danger">0</div>
+            <div class="stat-sub">件が即時対応必要</div>
+          </div>
+        </div>
+
+        <!-- Patient Grid -->
+        <div class="patient-grid" id="patient-grid">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <!-- === Detail View === -->
+      <div id="detail-view" class="hidden">
+        <button class="detail-back" id="btn-back">
+          ← モニタリング画面に戻る
+        </button>
+
+        <!-- Detail Header -->
+        <div class="detail-header" id="detail-header">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- Detail Grid -->
+        <div class="detail-grid">
+
+          <!-- Medical Info -->
+          <div class="detail-section">
+            <div class="section-header">
+              <h3><span class="section-icon">🏥</span> 医療・バックグラウンド</h3>
+            </div>
+            <div class="section-body" id="detail-medical">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Wellness Goals -->
+          <div class="detail-section">
+            <div class="section-header">
+              <h3><span class="section-icon">🎯</span> ウェルネス目標・禁忌事項</h3>
+            </div>
+            <div class="section-body" id="detail-goals">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Heart Rate Chart -->
+          <div class="detail-section full-width">
+            <div class="section-header">
+              <h3><span class="section-icon">💓</span> バイタルトレンド</h3>
+              <div class="chart-period-selector">
+                <button class="active" data-period="day">24時間</button>
+                <button data-period="week">1週間</button>
+                <button data-period="month">1ヶ月</button>
+              </div>
+            </div>
+            <div class="section-body">
+              <div class="chart-container">
+                <canvas id="vital-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Exercise History -->
+          <div class="detail-section">
+            <div class="section-header">
+              <h3><span class="section-icon">🏋️</span> 運動履歴</h3>
+            </div>
+            <div class="section-body">
+              <div class="exercise-log" id="detail-exercise">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Staff Notes -->
+          <div class="detail-section">
+            <div class="section-header">
+              <h3><span class="section-icon">📝</span> 共有メモ・カルテ</h3>
+            </div>
+            <div class="section-body">
+              <div class="notes-list" id="detail-notes">
+                <!-- Dynamically populated -->
+              </div>
+              <div class="note-input-area">
+                <textarea id="note-input" rows="2" placeholder="スタッフメモを入力..."></textarea>
+                <button id="btn-add-note">送信</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ====== Alert Modal ====== -->
+  <div id="alert-modal-overlay" class="alert-modal-overlay hidden">
+    <div class="alert-modal">
+      <div class="alert-icon">🚨</div>
+      <h3 id="alert-modal-title">緊急アラート</h3>
+      <p id="alert-modal-body"></p>
+      <div class="modal-actions">
+        <button class="btn-primary" id="btn-alert-detail">詳細を確認</button>
+        <button class="btn-secondary" id="btn-alert-dismiss">確認済み</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
